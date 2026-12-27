@@ -1,0 +1,11 @@
+[project]
+game="/Volumes/TrascendSSD/Warcraft III (Vanilla)/Warcraft III 1.26a Full (EN)"
+
+[map]
+root=map
+
+[code]
+sources=src
+
+[build]
+out=../build/ujapi-test.w3x

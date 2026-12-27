@@ -1,0 +1,9 @@
+<title>UnitAllowMove</title>
+<declaration>native UnitAllowMove takes unit whichUnit returns nothing</declaration>
+<lang>en</lang>
+<tags>jass native UjAPI</tags>
+<author>Unryze</author>
+
+> [!PATCH] UjAPI 1.1.34.338
+
+> [!EFFECT] write

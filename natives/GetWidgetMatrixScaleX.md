@@ -1,0 +1,9 @@
+<title>GetWidgetMatrixScaleX</title>
+<declaration>native GetWidgetMatrixScaleX takes widget whichWidget returns real</declaration>
+<lang>en</lang>
+<tags>jass native UjAPI</tags>
+<author>Unryze</author>
+
+> [!PATCH] UjAPI 1.1.22.250
+
+> [!EFFECT] read
