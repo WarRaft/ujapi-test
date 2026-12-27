@@ -2,15 +2,28 @@
 # The latest UjAPI release (or the tag given) into release/<tag>/, its
 # UjAPI.mpq unpacked into release/<tag>/mpq (Scripts/common.j: the natives);
 # release/current names the tag. Needs gh, and ../storm-rs for the archive.
+# A folder instead of a tag: a build not released yet, UjAPIFiles/ in it (copied;
+# its tag is its UjAPI.dll's version).
 set -eu
+from=
+if [ -d "${1:-}" ]; then from=$(cd "$1" && pwd); fi
 cd "$(dirname "$0")/.."
-tag=${1:-$(gh release view -R UnryzeC/UjAPI --json tagName --jq .tagName)}
+if [ -n "$from" ]; then
+    tag=v$(perl -0777 -ne 'my $k = join "\0", split //, "FileVersion"; if (/$k\0(?:\0\0)+((?:[\d.]\0)+)/) { ($_ = $1) =~ s/\0//g; print }' "$from/UjAPIFiles/UjAPI.dll")
+    [ "$tag" != v ] || { echo "$from: UjAPI.dll says no version" >&2; exit 1; }
+else
+    tag=${1:-$(gh release view -R UnryzeC/UjAPI --json tagName --jq .tagName)}
+fi
 dir=release/$tag
 if [ ! -f "$dir/mpq/Scripts/common.j" ]; then
     rm -rf "$dir.part"
     mkdir -p "$dir.part"
-    gh release download "$tag" -R UnryzeC/UjAPI -p UjAPI.zip -D "$dir.part"
-    unzip -q "$dir.part/UjAPI.zip" -d "$dir.part"
+    if [ -n "$from" ]; then
+        cp -R "$from/." "$dir.part/"
+    else
+        gh release download "$tag" -R UnryzeC/UjAPI -p UjAPI.zip -D "$dir.part"
+        unzip -q "$dir.part/UjAPI.zip" -d "$dir.part"
+    fi
     storm=build/storm/release/storm
     [ -x "$storm" ] || cargo build -q --release --manifest-path ../storm-rs/cli/Cargo.toml --target-dir build/storm
     "$storm" extract "$dir.part/UjAPIFiles/UjAPI.mpq" -o "$dir.part/mpq" >/dev/null

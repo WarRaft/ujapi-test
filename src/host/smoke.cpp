@@ -199,6 +199,9 @@ string smoke(int number, uint32_t code) {
     if (!n.function) throw game::Error{"missing"};
     if (variant != NORMAL && d.params.empty()) throw game::Error{"skip: no arguments"};
     if (variant != NORMAL && names_files(d)) throw game::Error{"skip: it names files"};
+    // 1.26a's own bugs that make others look guilty (both seen without UjAPI):
+    if (variant == EDGE && d.name.rfind("DefineStartLocation", 0) == 0) throw game::Error{d.name + "(-1) затирает игроков самой игры координатами"}; // written before the locations' table: players 10 and 11
+    if (variant == NOTHING && d.name == "NewSoundEnvironment") throw game::Error{"NewSoundEnvironment(null) роняет саму игру, если окружение не меняли 5 секунд"};
     std::vector<uint32_t> w;
     std::vector<std::pair<size_t, uint32_t>> texts; // which word, the string's id
     std::vector<std::unique_ptr<float>> reals;
@@ -236,7 +239,7 @@ string smoke(int number, uint32_t code) {
     float real;
     switch (Decl::letter(d.returns)[0]) {
     case 'V': return "";
-    case 'B': return r == 0 ? "false" : r == 1 ? "true" : "a boolean of " + std::to_string(r);
+    case 'B': return r ? "true" : "false"; // any number but 0: the game's own natives give such too
     case 'R': memcpy(&real, &r, 4); snprintf(out, sizeof out, "%g", real); return out;
     case 'I': return std::to_string(int32_t(r));
     case 'S': return "\"" + game::text(r).substr(0, 200) + "\"";

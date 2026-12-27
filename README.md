@@ -6,10 +6,11 @@ posts on [warraft.org](https://warraft.org/declarations), kept true by them.
 
 ## The way of work
 
-1. `tools/fetch.sh [tag]`: the latest release into `release/<tag>/` (not in
-   git), its `common.j` with it, compared with the game's own
-   (`original/common.j`, 1.26a's): `natives/origin.tsv` says where each native
-   is from, and `git diff` of it what a new release brought.
+1. `tools/fetch.sh [tag | folder]`: the latest release (or a build not
+   released yet, from its folder) into `release/<tag>/` (not in git), its
+   `common.j` with it, compared with the game's own (`original/common.j`,
+   1.26a's): `natives/origin.tsv` says where each native is from, and
+   `git diff` of it what a new release brought.
 2. `tools/natives.sh pull`: the site's posts into `natives/<Name>.md`, each a
    post's whole source. What's edited here is never written over.
 3. `./tests.sh [-t <seconds>] [<native>...]`: the tests in the VM, all of
@@ -64,7 +65,7 @@ the VM's `C:\Games\ujapi-test\WC3`.
 
 ## To be decided
 
-What the site's posts say otherwise than `common.j` (v1.1.41.415). Nothing of
+What the site's posts say otherwise than `common.j` (v1.1.42.422). Nothing of
 it is changed on the site until decided.
 
 - [ ] `GroupAddUnit`, `GroupRemoveUnit`: `returns boolean` on the site, with
@@ -101,3 +102,9 @@ macOS with `gh`, `cmake`, `mingw-w64`, ../storm-rs, ../wc3-rs; the VM as
   files it had open: the game runs in a job.
 - A dump needs the process opened anew, which the game forbids: its access list
   is taken off first.
+- `DefineStartLocation(-1, x, y)` (and `...Loc`) writes x and y over the
+  game's players 10 and 11: `SetPlayerAlliance`, `UnitDamageTarget` and others
+  then crash at `Game.dll+41b423`, without UjAPI too. Not called.
+- `NewSoundEnvironment(null)` crashes the game, without UjAPI too, if the
+  environment wasn't changed for 5 seconds; sooner, it only puts the change
+  off. Not called.

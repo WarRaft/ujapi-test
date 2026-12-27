@@ -101,12 +101,12 @@ int main(int n, char **a) {
     for (auto &w : tests) failed += w[2] != "pass";
     std::map<string, int> total, reached;
     std::map<string, int> skipped;
-    vector<int> booleans;
+    vector<int> spoilers;
     std::set<string> called;
     for (auto &[c, x] : calls) {
         if (x.how != "skip") called.insert(decl(c).name);
         else if (!x.how.empty() && x.what.rfind("skip:", 0) != 0 && x.what != "missing") skipped[x.what]++;
-        if ((x.what.rfind("a boolean of", 0) == 0 && origin[decl(c).name] != "1.26a") || x.what.rfind("spoils ", 0) == 0) booleans.push_back(c);
+        if (x.what.rfind("spoils ", 0) == 0) spoilers.push_back(c);
     }
     for (auto &d : common.natives) { total[origin[d.name]]++; reached[origin[d.name]] += called.count(d.name); }
 
@@ -118,7 +118,7 @@ int main(int n, char **a) {
     o << "| **Оригинальные, что падают только с UjAPI** | " << broke.size() << " |\n";
     o << "| **Падения нативов UjAPI** | " << own.size() << " |\n";
     o << "| … из этих двух строк с обычными аргументами | " << normal << " |\n";
-    o << "| Падают и без UjAPI (сама игра) | " << blizzard.size() << " |\n";
+    o << "| Падают и без UjAPI (сама игра, ниже не перечислены) | " << blizzard.size() << " |\n";
     o << "| Не подтверждённые падения | " << unsure.size() << " |\n";
     size_t stopping = 0;
     for (auto &w : culprits) { auto ids = split(w[1], ','); stopping += ids.size() == 1 && w[3] != "lost" && origin[decl(std::stoi(ids[0])).name] != "1.26a"; }
@@ -175,27 +175,25 @@ int main(int n, char **a) {
         }
         o << "\n";
     };
-    vector<vector<string>> ours, theirs, right, vague;
+    vector<vector<string>> ours, right, vague; // the game's own bugs are left out: not UjAPI's
     for (auto &w : culprits) {
         auto ids = split(w[1], ',');
         int c = std::stoi(ids[0]);
         if (ids.size() > 1 || w[3] == "lost") vague.push_back(w);
         else if (meant.count(decl(c).name)) right.push_back(w);
-        else if (origin[decl(c).name] == "1.26a" && itself[{c, false}] != "ok") theirs.push_back(w);
+        else if (origin[decl(c).name] == "1.26a" && itself[{c, false}] != "ok") continue;
         else ours.push_back(w);
     }
     stops("Нативы UjAPI, которые вешают игру или роняют её целиком", "Поймать такое изнутри игры нельзя: каждый раз запускалась новая.", ours);
-    if (failed || !booleans.empty() || !signatures.empty()) {
+    if (failed || !spoilers.empty() || !signatures.empty()) {
         o << "## Неверное поведение\n\n| Натив | Откуда | Что не так |\n|---|---|---|\n";
         for (auto &w : tests) if (w[2] != "pass") o << "| `" << w[1] << "` | " << origin[w[1]] << " | " << cell(w[3]) << " |\n";
         for (auto &w : signatures) o << "| `" << w[1] << "` | " << origin[w[1]] << " | " << (w[2] == "missing" ? "не зарегистрирован" : "в игре " + code(w[2]) + ", в common.j " + code(w[3])) << " |\n";
-        for (int c : booleans) o << "| " << title(c) << " | " << origin[decl(c).name] << (calls[c].what[0] == 's' ? " | не восстанавливает регистр " + calls[c].what.substr(7) : " | boolean не 0 и не 1: " + calls[c].what.substr(13)) << " |\n";
+        for (int c : spoilers) o << "| " << title(c) << " | " << origin[decl(c).name] << " | не восстанавливает регистр " << calls[c].what.substr(7) << " |\n";
         o << "\n";
     }
     table("Не подтверждённые падения", "В чистой игре не повторились или до проверки не дошло: возможно, виноваты вызовы до них.", unsure);
-    table("Падает и сама игра", "Без UjAPI с теми же аргументами так же. Часть таких вызовов может быть просто недопустимой.", blizzard);
 
-    stops("Останавливает и сама игра", "Без UjAPI так же.", theirs);
     stops("Виновник не найден", "После этих вызовов игра упала или остановилась, но одного виновного среди них нет.", vague);
     stops("Останавливают игру, и это правильно", "", right);
 
