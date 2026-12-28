@@ -969,6 +969,7 @@ GetDoodadScreenX	6b12c1b8e0c543c3a610d2ce	1	165f35d9daab7fb7
 GetDoodadScreenY	6b12c1b8e0c543c3a610d2d0	1	13db4d57d3add6e5
 GetDoodadTexture	6b12c1bee0c543c3a610d2fe	1	39bd41cab584a398
 GetDoodadTimeScale	6b12c1b5e0c543c3a610d2b6	1	6f8cc06312af50b1
+GetDoodadTypeId	6b31a7ac56ab2a50fe9b4667	0	3a79538f1d61e380
 GetDoodadX	6b12c1b6e0c543c3a610d2ba	1	b3891fc2c9e3ff27
 GetDoodadY	6b12c1b6e0c543c3a610d2be	1	0b17c3897ad4b54d
 GetDoodadYaw	6b12c1bae0c543c3a610d2de	1	342345dd7004c559
