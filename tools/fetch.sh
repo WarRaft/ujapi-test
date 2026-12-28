@@ -7,6 +7,7 @@
 set -eu
 from=
 if [ -d "${1:-}" ]; then from=$(cd "$1" && pwd); fi
+case "$from${1:-}" in /*) [ -n "$from" ] || { echo "$1: no such folder" >&2; exit 1; };; esac
 cd "$(dirname "$0")/.."
 if [ -n "$from" ]; then
     tag=v$(perl -0777 -ne 'my $k = join "\0", split //, "FileVersion"; if (/$k\0(?:\0\0)+((?:[\d.]\0)+)/) { ($_ = $1) =~ s/\0//g; print }' "$from/UjAPIFiles/UjAPI.dll")
