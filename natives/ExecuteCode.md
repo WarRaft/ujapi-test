@@ -14,7 +14,23 @@ Runs the function `c` in a new thread, as `ExecuteFunc` runs the function it fin
 > - it may wait wherever it's called from: `main`, a trigger's action, a timer's callback (where a `TriggerSleepAction` of the callback's own ends the callback);
 > - it has its caller's event responses (`GetTriggeringTrigger`, `GetTriggerEventId`, `GetExpiredTimer`), after its wait too; called outside a trigger's action, `GetTriggeringTrigger` gives `null`.
 >
-> Whether UjAPI's `ExecuteCode` runs its function the same way hasn't been checked.
+> UjAPI's `ExecuteCode` does the same (checked in UjAPI 1.1.42.427, Warcraft III 1.26a), but for the wait: see below.
+
+> [!WARNING]
+> `TriggerSleepAction` isn't supported in the function: it stops there and never goes on, and no error is shown. Its caller goes on as usual. This is intended: `ExecuteCode` is a light call that doesn't create the trigger execution a wait needs. For a function that waits use `ExecuteFunc`.
+>
+> ```jass
+> function Work takes nothing returns nothing
+>     call BJDebugMsg("before") // shown
+>     call TriggerSleepAction(1.0)
+>     call BJDebugMsg("after")  // never shown
+> endfunction
+>
+> function Test takes nothing returns nothing
+>     call ExecuteCode(function Work)
+>     call BJDebugMsg("caller") // shown
+> endfunction
+> ```
 
 > [!NOTE]
 > wc3-run's JASS VM runs `ExecuteCode` as above, whether the game's `common.j` has it or not, and makes of each `ExecuteFunc` in a map built for it (`[features] jass=1`) an `ExecuteCode` of the function named: its name must be known when the map is built (a literal, constants of one), else the build stops with an error. A `null` `c` runs nothing.
