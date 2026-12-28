@@ -15,6 +15,12 @@ else
     tag=${1:-$(gh release view -R UnryzeC/UjAPI --json tagName --jq .tagName)}
 fi
 dir=release/$tag
+# Another build of the same version: the one had is kept as <tag>-1, -2...
+if [ -n "$from" ] && [ -d "$dir" ] && ! cmp -s "$from/UjAPIFiles/UjAPI.dll" "$dir/UjAPIFiles/UjAPI.dll"; then
+    i=1; while [ -e "$dir-$i" ]; do i=$((i + 1)); done
+    mv "$dir" "$dir-$i"
+    echo "$tag: another build, the one before is $dir-$i"
+fi
 if [ ! -f "$dir/mpq/Scripts/common.j" ]; then
     rm -rf "$dir.part"
     mkdir -p "$dir.part"

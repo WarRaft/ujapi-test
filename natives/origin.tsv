@@ -970,7 +970,7 @@ GetDoodadScreenX	UjAPI		1.0.29.104
 GetDoodadScreenY	UjAPI		1.0.29.104	
 GetDoodadTexture	UjAPI		1.1.24.260	
 GetDoodadTimeScale	UjAPI		1.1.18.235	
-GetDoodadTypeId	UjAPI			
+GetDoodadTypeId	UjAPI		1.1.42.422	
 GetDoodadX	UjAPI		1.0.29.104	
 GetDoodadY	UjAPI		1.0.29.104	
 GetDoodadYaw	UjAPI		1.0.29.104	
