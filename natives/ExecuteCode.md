@@ -17,7 +17,7 @@ Runs the function `c` in a new thread, as `ExecuteFunc` runs the function it fin
 > UjAPI's `ExecuteCode` does the same (checked in UjAPI 1.1.42.427, Warcraft III 1.26a), but for the wait: see below.
 
 > [!WARNING]
-> `TriggerSleepAction` isn't supported in the function: it stops there and never goes on, and no error is shown. Its caller goes on as usual. This is intended: `ExecuteCode` is a light call that doesn't create the trigger execution a wait needs. For a function that waits use `ExecuteFunc`.
+> `TriggerSleepAction` isn't supported in the function: it stops there and never goes on. Since UjAPI 1.1.42.428 an error is shown on the screen (`TriggerSleepAction is not supported in ExecuteCode/ExecuteFuncEx`), before it none was. Its caller goes on as usual. This is intended: `ExecuteCode` is a light call that doesn't create the trigger execution a wait needs. For a function that waits use `ExecuteFunc`.
 >
 > ```jass
 > function Work takes nothing returns nothing
